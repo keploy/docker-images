@@ -168,7 +168,7 @@ RUN set -eux; \
 # which is the canonical source of truth for these across all e2e lanes. If you
 # bump one, bump both. (helm moved v3.16.4 -> v3.17.3 to match the standard.)
 ARG KIND_VERSION=v0.24.0
-ARG KUBECTL_VERSION=v1.31.0
+ARG KUBECTL_VERSION=v1.32.13
 ARG HELM_VERSION=v3.17.3
 
 RUN set -eux; \

@@ -38,9 +38,13 @@ FROM ghcr.io/keploy/keploy-ci:${BASE_TAG}
 # ── STANDARD Kubernetes tool versions ─────────────────────────────────────────
 # Single source of truth for every consuming lane. keploy-ci-playwright pins the
 # same values in its own ARG block; keep the two in step if either moves.
-#   kubectl/kind track kindest/node:v1.31.0 (the e2e node image).
+#   kind tracks kindest/node:v1.31.0 (the e2e node image).
+#   kubectl is on v1.32.x (+1 minor skew, within Kubernetes' supported +/-1
+#   skew policy) for kubernetes/kubernetes#128681 (dataStream.Reset() in
+#   client-go tools/portforward, preventing SPDY port-forward deadlocks when a
+#   client closes a streaming response early; never backported to v1.31.x).
 ARG KIND_VERSION=v0.24.0
-ARG KUBECTL_VERSION=v1.31.0
+ARG KUBECTL_VERSION=v1.32.13
 ARG HELM_VERSION=v3.17.3
 ARG YQ_VERSION=v4.44.3
 
