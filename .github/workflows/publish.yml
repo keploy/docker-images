@@ -100,16 +100,13 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  # ── A tier-1 image no other image needs, in a job of its own ────────
-  # keploy-ci-ebpf-objects is built FROM upstream like base-images, but it is
-  # NOT a base-images leg: node-image and derived-images need base-images, and
-  # a needs: on a fail-fast:false matrix fails if ANY leg fails, so a leg
-  # there holds every derived image hostage to it. This one fetches from
-  # snapshot.ubuntu.com and go.dev, and it fails for good once Canonical stops
-  # serving its pinned snapshot (see its Dockerfile); nothing builds FROM it,
-  # so it needs nothing and nothing needs it.
-  # amd64-only: snapshot.ubuntu.com, which pins its packages, does not serve
-  # ubuntu-ports.
+  # ── Tier-1 standalone images no other image needs, in a job of their own ────
+  # Built FROM upstream like base-images, but NOT base-images legs: node-image
+  # and derived-images need base-images, and a needs: on a fail-fast:false
+  # matrix fails if ANY leg fails, so a leg there holds every derived image
+  # hostage to it. These fetch from archive/vault mirrors (snapshot.ubuntu.com,
+  # CentOS 7 vault, archive.debian.org) or upstream source; nothing builds FROM
+  # them, so they need nothing and nothing needs them.
   standalone-images:
     runs-on: ubuntu-latest
     permissions:
@@ -120,6 +117,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # amd64-only: snapshot.ubuntu.com, which pins its packages, does not
+          # serve ubuntu-ports.
           - context: ./keploy-ci-ebpf-objects
             tag-prefix: 'ebpf-objects-'
             platforms: linux/amd64
@@ -128,10 +127,27 @@ jobs:
           - context: ./keploy-ci-woodpecker-agent
             tag-prefix: 'woodpecker-agent-'
             platforms: linux/amd64
+          # Preload-shim compatibility matrix cell images (amd64 + arm64):
+          # distro gcc + libssl + libpq baked in so CI cells run --network=none.
+          - context: ./keploy-ci-preload-centos7
+            tag-prefix: 'preload-centos7-'
+            platforms: linux/amd64,linux/arm64
+          - context: ./keploy-ci-preload-bullseye
+            tag-prefix: 'preload-bullseye-'
+            platforms: linux/amd64,linux/arm64
+          - context: ./keploy-ci-preload-bookworm
+            tag-prefix: 'preload-bookworm-'
+            platforms: linux/amd64,linux/arm64
+          - context: ./keploy-ci-preload-alpine
+            tag-prefix: 'preload-alpine-'
+            platforms: linux/amd64,linux/arm64
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3

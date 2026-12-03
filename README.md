@@ -150,6 +150,26 @@ upstream's image at that release and delete this directory.
 
 Tag: `ghcr.io/keploy/keploy-ci:woodpecker-agent-<version>`.
 
+### keploy-ci-preload-{centos7,bullseye,bookworm,alpine}
+
+Multi-arch (`linux/amd64`, `linux/arm64`) distro images with `gcc`, OpenSSL
+headers/libraries, and `libpq` headers/libraries baked in for the
+`LD_PRELOAD` shim compatibility matrix lane (`preload-shim-matrix`), so every
+matrix cell runs with `--network=none` instead of fetching packages from public
+or archive mirrors at test time:
+
+| image | base (by index digest) | baked packages | verified SONAMEs |
+|---|---|---|---|
+| `keploy-ci-preload-centos7` | `centos:7` (glibc 2.17) | `gcc`, `openssl-devel`, `postgresql-devel`, `postgresql-libs` | `libssl.so.10`, `libpq.so.5` |
+| `keploy-ci-preload-bullseye` | `debian:bullseye-slim` (glibc 2.31) | `gcc`, `libc6-dev`, `libssl-dev`, `libpq-dev` | `libssl.so.1.1`, `libpq.so.5` |
+| `keploy-ci-preload-bookworm` | `debian:bookworm-slim` (glibc 2.36) | `gcc`, `libc6-dev`, `libssl-dev`, `libpq-dev` | `libssl.so.3`, `libpq.so.5` |
+| `keploy-ci-preload-alpine` | `alpine:3.20` (musl) | `openssl`, `gcc`, `musl-dev`, `openssl-dev`, `libpq-dev` | `libssl.so.3`, `libpq.so.5` |
+
+Published by `standalone-images` so upstream archive/vault mirror outages never
+block `base-images` or derived CI images.
+
+Tags: `ghcr.io/keploy/keploy-ci:preload-{centos7,bullseye,bookworm,alpine}-<version>`.
+
 ## The CI object store: s3.sh, not `mc`
 
 None of these images ships MinIO's `mc` any more. The CI store behind
@@ -185,7 +205,7 @@ The images form a three-tier chain, and `publish.yml` builds them in that order:
 
 | tier | images | built FROM |
 |---|---|---|
-| 1 | `keploy-ci`, `slim`, `timefreeze`, `golint`, `awscli`, `azurecli`, `go-build`; `ebpf-objects` (its own job) | upstream (debian/alpine/golang/ubuntu) |
+| 1 | `keploy-ci`, `slim`, `timefreeze`, `golint`, `awscli`, `azurecli`, `go-build`; `ebpf-objects`, `woodpecker-agent`, `preload-{centos7,bullseye,bookworm,alpine}` (`standalone-images`) | upstream (debian/alpine/centos/golang/ubuntu) |
 | 2 | `node`, `java`, `python`, `kube` | `keploy-ci:<version>` |
 | 3 | `playwright`, `lighthouse` | `keploy-ci:node-<version>` |
 
