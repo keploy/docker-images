@@ -276,10 +276,10 @@ jobs:
           echo "keploy-ci declares $want; ${{ matrix.tag-prefix || 'base' }} (${{ matrix.arch }}) runs $got"
           [ "$got" = "$want" ] || { echo "::error::${{ matrix.tag-prefix || 'base' }} ships $got, not $want"; exit 1; }
 
-  # ── A tier-1 image no other image needs, in a job of its own ────────
+  # ── Tier-1 standalone images no other image needs, in a job of their own ──
   # As in publish.yml: derived-images needs base-images, so a leg there that
-  # fails (this one fetches from snapshot.ubuntu.com and go.dev) would skip
-  # every derived build on a PR that has nothing to do with it.
+  # fails (fetching from snapshot.ubuntu.com, CentOS 7 vault, or
+  # archive.debian.org) would skip every derived build on an unrelated PR.
   standalone-images:
     name: "${{ matrix.tag-prefix }} (${{ matrix.arch }})"
     runs-on: ubuntu-latest
@@ -295,10 +295,38 @@ jobs:
           - context: ./keploy-ci-woodpecker-agent
             tag-prefix: 'woodpecker-agent-'
             arch: amd64
+          - context: ./keploy-ci-preload-centos7
+            tag-prefix: 'preload-centos7-'
+            arch: amd64
+          - context: ./keploy-ci-preload-centos7
+            tag-prefix: 'preload-centos7-'
+            arch: arm64
+          - context: ./keploy-ci-preload-bullseye
+            tag-prefix: 'preload-bullseye-'
+            arch: amd64
+          - context: ./keploy-ci-preload-bullseye
+            tag-prefix: 'preload-bullseye-'
+            arch: arm64
+          - context: ./keploy-ci-preload-bookworm
+            tag-prefix: 'preload-bookworm-'
+            arch: amd64
+          - context: ./keploy-ci-preload-bookworm
+            tag-prefix: 'preload-bookworm-'
+            arch: arm64
+          - context: ./keploy-ci-preload-alpine
+            tag-prefix: 'preload-alpine-'
+            arch: amd64
+          - context: ./keploy-ci-preload-alpine
+            tag-prefix: 'preload-alpine-'
+            arch: arm64
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Set up QEMU
+        if: matrix.arch == 'arm64'
+        uses: docker/setup-qemu-action@v3
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
