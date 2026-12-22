@@ -276,6 +276,14 @@ jobs:
           echo "keploy-ci declares $want; ${{ matrix.tag-prefix || 'base' }} (${{ matrix.arch }}) runs $got"
           [ "$got" = "$want" ] || { echo "::error::${{ matrix.tag-prefix || 'base' }} ships $got, not $want"; exit 1; }
 
+      - name: keploy-ci ships apparmor_parser
+        if: matrix.context == './keploy-ci'
+        run: |
+          set -eu
+          docker run --rm --platform "linux/${{ matrix.arch }}" --entrypoint /bin/sh \
+            "keploy-ci:${{ matrix.tag-prefix }}ci-${{ matrix.arch }}" \
+            -c 'PATH="$PATH:/usr/sbin:/sbin" apparmor_parser --version'
+
   # ── Tier-1 standalone images no other image needs, in a job of their own ──
   # As in publish.yml: derived-images needs base-images, so a leg there that
   # fails (fetching from snapshot.ubuntu.com, CentOS 7 vault, or
