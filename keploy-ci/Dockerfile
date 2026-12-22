@@ -24,6 +24,7 @@ ARG TARGETARCH
 RUN set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends \
+        apparmor \
         bash \
         ca-certificates \
         coreutils \
