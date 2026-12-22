@@ -147,6 +147,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up QEMU
+        if: contains(matrix.platforms, 'arm64')
         uses: docker/setup-qemu-action@v3
 
       - name: Set up Docker Buildx
@@ -181,8 +182,8 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=${{ matrix.tag-prefix }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.tag-prefix }}
 
   # ── Stage 2: Images that depend on keploy-ci ────────────────────────
   # Tier 2 — built FROM the base keploy-ci published by base-images above.

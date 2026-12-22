@@ -168,6 +168,18 @@ or archive mirrors at test time:
 Published by `standalone-images` so upstream archive/vault mirror outages never
 block `base-images` or derived CI images.
 
+**Release rebuilds, package drift, and consumer pinning:** Every `vX.Y.Z` tag
+rebuilds these images. While `centos:7` (vault) and `debian:bullseye-slim`
+(Debian archive) pull from frozen archives, `debian:bookworm-slim` and
+`alpine:3.20` packages are unpinned, so `libssl` and `libpq` patch levels can
+advance across releases. Consumers should pin each tag by its published
+manifest-list digest (`<tag>@sha256:...`). Because consumer CI-image bump
+scripts (such as `update_ci_image.sh`) verify that every referenced
+`keploy-ci:<prefix>-X.Y.Z` tag exists before rewriting workflows, if a mirror
+outage fails one of these `standalone-images` legs on a release tag, re-run the
+failed leg on that tag once the mirror recovers (or temporarily keep the
+affected `preload-*` digest pin on the last good published tag).
+
 Tags: `ghcr.io/keploy/keploy-ci:preload-{centos7,bullseye,bookworm,alpine}-<version>`.
 
 ## The CI object store: s3.sh, not `mc`
